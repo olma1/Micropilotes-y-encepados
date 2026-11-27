@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micropilotes y encepados · Bielas y tirantes</title>
+<style>
+  :root{--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--acc:#e8590c;--acc2:#1e3a5f;--ok:#15803d;--ko:#b91c1c;--warn:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px}
+  header{background:var(--acc2);color:#fff;padding:16px 20px 0}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 12px;opacity:.8;font-size:13px}
+  nav{display:flex;gap:4px}
+  nav button{background:transparent;border:none;color:#cbd5e1;border-radius:8px 8px 0 0;padding:9px 16px;font-weight:600;cursor:pointer;font:inherit}
+  nav button.on{background:var(--bg);color:var(--acc2)}
+  main{max-width:1150px;margin:0 auto;padding:16px}
+  .tab{display:none}.tab.on{display:block}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .panel h2{font-size:14px;margin:0 0 10px;color:var(--acc2);text-transform:uppercase;letter-spacing:.5px}
+  .panel h3{font-size:13px;margin:14px 0 6px;color:var(--acc2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}
+  label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  input,select,textarea{width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font:inherit;background:#fff}
+  input:disabled{background:#f3f4f6;color:#374151}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+  textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid #d1d5db;background:#fff;padding:6px 11px}
+  button:hover{background:#f3f4f6}
+  button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+  button.mini{padding:3px 8px;font-size:12.5px}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase}
+  td input{padding:3px 6px;text-align:right}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .warnbox{font-size:12.5px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:8px 10px;margin-top:8px}
+  .ok{color:var(--ok);font-weight:700}.ko{color:var(--ko);font-weight:700}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700}
+  .badge.ok{background:#dcfce7}.badge.ko{background:#fee2e2}
+  .big{font-size:17px;font-weight:700;color:var(--acc2)}
+  svg text{font-family:system-ui,sans-serif}
+  #veredicto{font-size:15px;padding:12px 14px;border-radius:10px;margin-bottom:14px;font-weight:600}
+  #veredicto.ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
+  #veredicto.ko{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
+  code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:12px}
+  .solo-poly,.solo-rect,.solo-auto{}
+  .cmp td{text-align:left;vertical-align:top}
+  .cmp td.r{text-align:right;white-space:nowrap}
+  .cmp .ref{font-size:11.5px;color:var(--muted)}
+  .cmp .expr{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#334155}
+  .cmp tr.grp td{background:#f1f5f9;font-weight:700;color:var(--acc2);text-transform:uppercase;font-size:11.5px;letter-spacing:.4px}
+  .badge.na{background:#e5e7eb;color:#374151}.badge.pend{background:#fef3c7;color:#92400e}
+  .resumen-cmp{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+  /* Informe */
+  #informe{background:#fff;border:1px solid var(--line);border-radius:10px;padding:30px 34px;font-size:12.5px}
+  #informe h1{font-size:18px;margin:0;color:var(--acc2)}
+  #informe h2{font-size:13px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc2);color:var(--acc2);text-transform:uppercase}
+  #informe table{font-size:11.5px}
+  #informe td,#informe th{padding:3px 6px}
+  #informe ul{margin:4px 0;padding-left:18px;line-height:1.55}
+  @media print{
+    @page{size:A4;margin:13mm}
+    body{background:#fff}
+    header,nav,.no-print,.tab:not(#tab-informe){display:none!important}
+    #tab-informe{display:block!important}
+    main{padding:0;max-width:none}
+    #informe{border:none;padding:0;font-size:10.5px}
+    #informe table{font-size:9.5px}
+    #informe tr,#informe svg{break-inside:avoid}
+    #informe h2{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Micropilotes y encepados</h1>
+  <p>Comprobación de micropilotes (Guía de micropilotes DGC) y armado del encepado por bielas y tirantes (EHE-08)</p>
+  <nav><button data-tab="calculo" class="on">Cálculo</button><button data-tab="comprob">Comprobaciones</button><button data-tab="informe">Informe</button></nav>
+</header>
+<main>
+<div class="tab on" id="tab-calculo">
+  <div id="veredicto"></div>
+  <div class="cols">
+  <div>
+    <!-- ACCIONES -->
+    <section class="panel">
+      <h2>1. Acciones de cálculo (mayoradas)</h2>
+      <div class="grid">
+        <div><label>Unidades de fuerza</label><select data-g="unit" data-t="s"><option value="kN">kN · kNm</option><option value="t">t · t·m</option></select></div>
+        <div><label>Axil Nd (+ compresión) [<span class="uF"></span>]</label><input data-g="N" inputmode="decimal"></div>
+      </div>
+      <h3>Dirección 1 — perpendicular al lado calzada (eje Y)</h3>
+      <div class="grid">
+        <div><label>Momento Md1 [<span class="uM"></span>]</label><input data-g="M1" inputmode="decimal"></div>
+        <div><label>Cortante Vd1 [<span class="uF"></span>]</label><input data-g="V1" inputmode="decimal"></div>
+      </div>
+      <h3>Dirección 2 — paralela al lado calzada (eje X)</h3>
+      <div class="grid">
+        <div><label>Momento Md2 [<span class="uM"></span>]</label><input data-g="M2" inputmode="decimal"></div>
+        <div><label>Cortante Vd2 [<span class="uF"></span>]</label><input data-g="V2" inputmode="decimal"></div>
+      </div>
+      <h3>Peso propio del encepado</h3>
+      <div class="grid">
+        <div><label>Peso esp. hormigón [<span class="uF"></span>/m³]</label><input data-g="gam" inputmode="decimal"></div>
+        <div><label>γG desfavorable</label><input data-g="gG" inputmode="decimal"></div>
+        <div><label>γG favorable</label><input data-g="gGf" inputmode="decimal"></div>
+      </div>
+      <div class="hint">Momento en cabeza de micropilotes: <code>M = |Md| + |Vd| · canto</code>. Se calculan los dos sentidos de cada dirección (viento hacia y desde la calzada) y se toma la envolvente. El peso propio se mayora con γG para la compresión máxima y con γG favorable para la tracción máxima.</div>
+    </section>
+
+    <!-- MICROPILOTES -->
+    <section class="panel">
+      <h2>3. Micropilotes</h2>
+      <div class="grid">
+        <div><label>Armadura tubular (de × t)</label><select data-g="mp.tubo" data-t="s" id="sel-tubo"></select></div>
+        <div class="solo-tubocustom"><label>de (mm)</label><input data-g="mp.de" inputmode="decimal"></div>
+        <div class="solo-tubocustom"><label>t (mm)</label><input data-g="mp.t" inputmode="decimal"></div>
+        <div><label>Acero tubo</label><select data-g="mp.acero" data-t="s" id="sel-acero"></select></div>
+        <div><label>fy tubo (MPa)</label><input data-g="mp.fy" inputmode="decimal"></div>
+        <div><label>Ø perforación D (mm)</label><select data-g="mp.D" id="sel-D"></select></div>
+        <div><label>fck lechada (MPa)</label><input data-g="mp.fck" inputmode="decimal"></div>
+        <div><label>Barras corrugadas As (mm²)</label><input data-g="mp.As" inputmode="decimal"></div>
+      </div>
+      <h3>Unión y ejecución</h3>
+      <div class="grid">
+        <div style="grid-column:span 2"><label>Tipo de unión de la armadura tubular</label><select data-g="mp.union" data-t="s">
+          <option value="manguito">Manguito exterior doblemente roscado, sin reducción de sección</option>
+          <option value="resto">Resto de casos (rosca macho-hembra, etc.)</option>
+          <option value="custom">Personalizado</option></select></div>
+        <div><label>Fu,c (compresión)</label><input data-g="mp.Fuc" inputmode="decimal"></div>
+        <div><label>Fu,t (tracción)</label><input data-g="mp.Fut" inputmode="decimal"></div>
+        <div><label>Fu,f (flexión)</label><input data-g="mp.Fuf" inputmode="decimal"></div>
+        <div style="grid-column:span 2"><label>Tipo de ejecución → Fe</label><select data-g="mp.Fe" id="sel-Fe"></select></div>
+        <div><label>Coef. pandeo R</label><input data-g="mp.R" inputmode="decimal"></div>
+      </div>
+      <h3>Corrosión</h3>
+      <div class="grid">
+        <div style="grid-column:span 2"><label>Tipo de terreno</label><select data-g="mp.terreno" id="sel-terreno"></select></div>
+        <div><label>Vida útil (años)</label><select data-g="mp.vida" id="sel-vida"></select></div>
+        <div><label>re (mm)</label><input id="out-re" disabled></div>
+      </div>
+      <div class="hint">R = 1 si el micropilote está confinado en todo su fuste (roca, suelos firmes). En suelos blandos o tramos libres: <code>R = 1,07 − 0,027·C<sub>R</sub> ≤ 1</code>. Los coeficientes Fu son editables: compruébalos con la unión real y con la Guía.</div>
+    </section>
+
+    <!-- TERRENO -->
+    <section class="panel">
+      <h2>4. Terreno (resistencia por fuste)</h2>
+      <table>
+        <thead><tr><th>Estrato</th><th>Espesor (m)</th><th>r<sub>f,lím</sub> [<span class="uS"></span>]</th><th></th></tr></thead>
+        <tbody id="tabla-estratos"></tbody>
+      </table>
+      <div class="acciones"><button class="mini" data-act="add-estrato">+ Añadir estrato</button></div>
+      <div class="grid" style="margin-top:10px">
+        <div><label>Fr (coef. minoración)</label><input data-g="Fr" inputmode="decimal"></div>
+        <div><label>Coef. fuste a tracción</label><input data-g="ct" inputmode="decimal"></div>
+        <div><label>Longitud total (m)</label><input id="out-Ltot" disabled></div>
+      </div>
+      <div class="hint"><code>R<sub>d</sub> = π · D · Σ(L<sub>i</sub> · r<sub>f,lím,i</sub>) / F<sub>r</sub></code>. Se desprecia la punta. Guía: F<sub>r</sub> = 1,65 si la función dura más de 6 meses (1,45 si menos). El coeficiente a tracción reduce el rozamiento cuando el micropilote trabaja a arranque (por ejemplo, con cargas alternadas como el viento). Pon el valor que fije tu proyecto o el estudio geotécnico.</div>
+    </section>
+  </div>
+
+  <div>
+    <!-- ENCEPADO -->
+    <section class="panel">
+      <h2>2. Encepado</h2>
+      <div class="grid">
+        <div><label>Geometría en planta</label><select data-g="geo.tipo" data-t="s">
+          <option value="TN1">Sección TN1 (3 micropilotes)</option>
+          <option value="rect">Rectangular</option>
+          <option value="cuad">Cuadrada</option>
+          <option value="poly">Polígono personalizado</option></select></div>
+        <div class="solo-rect"><label>Lado X (m)</label><input data-g="geo.L" inputmode="decimal"></div>
+        <div class="solo-rect solo-rectonly"><label>Lado Y (m)</label><input data-g="geo.B" inputmode="decimal"></div>
+        <div><label>Canto h (m)</label><input data-g="geo.h" inputmode="decimal"></div>
+        <div><label>Rec. mecánico inf. (m)</label><input data-g="geo.rinf" inputmode="decimal"></div>
+        <div><label>Brazo z = k · d (k)</label><input data-g="geo.kz" inputmode="decimal"></div>
+      </div>
+      <div class="solo-poly" style="margin-top:8px"><label>Vértices del polígono (x ; y en m, uno por línea, en orden)</label>
+        <textarea data-g="geo.poly" data-t="s" rows="6"></textarea></div>
+
+      <h3>Micropilotes en planta</h3>
+      <div class="grid">
+        <div><label>Nº de micropilotes</label><select data-g="geo.n" id="sel-n"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+        <div class="solo-auto"><label>Separación entre ejes (m)</label><input data-g="geo.s" inputmode="decimal"></div>
+      </div>
+      <table style="margin-top:6px"><thead><tr><th>Micropilote</th><th>x (m)</th><th>y (m)</th></tr></thead><tbody id="tabla-pilotes"></tbody></table>
+      <div class="acciones solo-auto"><button class="mini" data-act="auto-pilotes">Recolocar automáticamente</button></div>
+
+      <h3>Pilar / placa (punto de aplicación)</h3>
+      <div class="grid">
+        <div><label>Posición</label><select data-g="geo.Pauto" data-t="s"><option value="1">Centro de micropilotes</option><option value="0">Manual</option></select></div>
+        <div><label>x (m)</label><input data-g="geo.Px" inputmode="decimal" class="Pman"></div>
+        <div><label>y (m)</label><input data-g="geo.Py" inputmode="decimal" class="Pman"></div>
+        <div><label>Dimensión en X (m)</label><input data-g="geo.ax" inputmode="decimal"></div>
+        <div><label>Dimensión en Y (m)</label><input data-g="geo.ay" inputmode="decimal"></div>
+      </div>
+      <div class="hint">La dimensión del pilar o placa reduce el brazo de cada biela en 0,25·a (EHE-08, encepados rígidos). Déjala a 0 para quedarte del lado de la seguridad.</div>
+      <div id="dibujo" style="margin-top:10px"></div>
+    </section>
+
+    <!-- ARMADO -->
+    <section class="panel">
+      <h2>5. Armado del encepado</h2>
+      <div class="grid">
+        <div><label>Acero</label><select data-g="arm.fyk"><option value="500">B500S</option><option value="400">B400S</option></select></div>
+        <div><label>Ancho de banda sobre micropilote (m)</label><input data-g="arm.banda" inputmode="decimal"></div>
+      </div>
+      <h3>Parrilla inferior</h3>
+      <div class="grid">
+        <div><label>Ø (mm)</label><select data-g="arm.infd" class="sel-dia"></select></div>
+        <div><label>Separación (cm)</label><input data-g="arm.infs" inputmode="decimal"></div>
+      </div>
+      <h3>Parrilla superior</h3>
+      <div class="grid">
+        <div><label>Ø (mm)</label><select data-g="arm.supd" class="sel-dia"></select></div>
+        <div><label>Separación (cm)</label><input data-g="arm.sups" inputmode="decimal"></div>
+      </div>
+      <h3>Armadura de suspensión (por micropilote)</h3>
+      <div class="grid">
+        <div><label>Nº de barras</label><input data-g="arm.vn" inputmode="decimal"></div>
+        <div><label>Ø (mm)</label><select data-g="arm.vd" class="sel-dia"></select></div>
+      </div>
+      <div class="hint">Cada tirante horizontal se descompone en las direcciones X e Y de la parrilla. Se cuentan las barras dentro de la banda sobre cada micropilote. La armadura de suspensión (barras soldadas al micropilote) sube la tracción del micropilote hasta la cara superior.</div>
+    </section>
+  </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <section class="panel">
+    <h2>Resultados</h2>
+    <div id="resultados"></div>
+  </section>
+  <div class="acciones no-print">
+    <button data-act="guardar">Guardar cálculo</button>
+    <button data-act="abrir">Abrir cálculo</button>
+    <button data-act="reset">Restablecer TN1 de ejemplo</button>
+    <input type="file" id="fichero" accept=".json" hidden>
+  </div>
+</div>
+
+<div class="tab" id="tab-comprob">
+  <section class="panel">
+    <h2>Listado de comprobaciones</h2>
+    <div class="hint" style="margin:0 0 10px">Cada línea indica la comprobación, la normativa y el apartado en que se basa, los valores obtenidos y el resultado. Las referencias corresponden a la EHE-08 y a la <i>Guía para el proyecto y la ejecución de micropilotes en obras de carretera</i> (Ministerio de Fomento, DGC, 2005).</div>
+    <div id="comprobaciones"></div>
+  </section>
+</div>
+
+<div class="tab" id="tab-informe">
+  <section class="panel no-print">
+    <h2>Datos del informe</h2>
+    <div class="grid">
+      <div style="grid-column:span 2"><label>Obra</label><input data-g="inf.obra" data-t="s"></div>
+      <div><label>Elemento</label><input data-g="inf.elem" data-t="s"></div>
+      <div><label>Calculado por</label><input data-g="inf.autor" data-t="s"></div>
+      <div><label>Fecha</label><input data-g="inf.fecha" data-t="s" type="date"></div>
+    </div>
+    <div style="margin-top:8px"><label>Observaciones</label><textarea data-g="inf.notas" data-t="s" rows="2" style="font-family:inherit"></textarea></div>
+    <div class="acciones"><button class="pri" data-act="print">Imprimir / guardar PDF</button></div>
+  </section>
+  <div id="informe"></div>
+</div>
+</main>
+
+<script>
+// ============ Tablas de referencia ============
+const TUBOS = [[60.3,5.5],[60.3,6],[60.3,7],[73,5.5],[73,7],[73,9],[88.9,6.5],[88.9,7.5],[88.9,9],[88.9,9.5],
+  [101.6,7.5],[101.6,9],[114.3,7],[114.3,9],[127,9],[139.7,9],[139.7,10],[168.3,10],[168.3,12]];
+const ACEROS = {N80:560, J55:380, S355:355, S275:275, S235:235, Otro:null};
+const PERFS = [100,114,120,127,133,152,165,185,200,225,250];
+const FE = [[1.50,'Nivel freático sobre la punta, sin revestir y sin lodos'],[1.30,'Nivel freático bajo la punta, sin revestir y sin lodos'],
+  [1.15,'Perforación con lodos'],[1.05,'Con revestimiento recuperable'],[1.00,'Con camisa perdida']];
+const VIDAS = [5,25,50,75,100];
+const CORR = [['Suelos naturales sin alterar',[0,0.30,0.60,0.90,1.20]],['Suelos naturales contaminados o industriales',[0.15,0.75,1.50,2.25,3.00]],
+  ['Suelos naturales agresivos (turbas, ciénagas…)',[0.20,1.00,1.75,2.50,3.25]],['Rellenos no agresivos sin compactar',[0.18,0.70,1.20,1.70,2.20]],
+  ['Rellenos agresivos sin compactar (cenizas, escorias…)',[0.50,2.00,3.25,4.50,5.75]]];
+const UNION = {manguito:[1,1,0.5], resto:[0.5,0.5,0.5]};
+const DIAS = [8,10,12,14,16,20,25];
+const TN1 = { poly:[[-0.5,0],[0.5,0],[0.625,0.26],[0.15,1.12],[-0.15,1.12],[-0.625,0.26]],
+              piles:[{x:-0.4,y:0.227},{x:0.4,y:0.227},{x:0,y:0.920}] };
+
+// ============ Utilidades ============
+const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0; };
+const f = (x, d = 1) => (isFinite(x) ? x : 0).toLocaleString('es-ES', {minimumFractionDigits:d, maximumFractionDigits:d});
+const vIn = v => typeof v === 'number' ? String(+v.toFixed(6)).replace('.', ',') : (v ?? '');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const KEY = 'micropilotes-v1';
+
+function inicial() {
+  return { unit:'kN', N:0, M1:58, V1:33, M2:0, V2:0, gam:25, gG:1.35, gGf:1.0,
+    geo:{ tipo:'TN1', L:1.5, B:1.5, h:0.60, rinf:0.08, kz:0.85, poly:'-0,5 ; 0\n0,5 ; 0\n0,625 ; 0,26\n0,15 ; 1,12\n-0,15 ; 1,12\n-0,625 ; 0,26',
+          n:3, s:0.80, piles:clone(TN1.piles), Pauto:'1', Px:0, Py:0.458, ax:0, ay:0 },
+    mp:{ tubo:'60.3x5.5', de:60.3, t:5.5, acero:'N80', fy:560, D:120, fck:25, As:0, union:'resto', Fuc:0.5, Fut:0.5, Fuf:0.5, Fe:1.5, R:1, terreno:0, vida:50 },
+    estratos:[{n:'Suelo / roca meteorizada', L:10.5, rf:0},{n:'Roca sana (empotramiento)', L:2.5, rf:0}],
+    Fr:1.65, ct:1.0,
+    arm:{ fyk:500, banda:0.5, infd:12, infs:15, supd:12, sups:15, vn:3, vd:12 },
+    inf:{ obra:'', elem:'Encepado TN1', autor:'', fecha:new Date().toISOString().slice(0,10), notas:'' } };
+}
+let S;
+try { const g = localStorage.getItem(KEY); S = g ? Object.assign(inicial(), JSON.parse(g)) : inicial(); } catch(e) { S = inicial(); }
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+// ============ Unidades ============
+const K = () => S.unit === 't' ? 9.81 : 1;            // 1 t = 9,81 kN
+const uF = () => S.unit === 't' ? 't' : 'kN';
+const toKN = v => num(v) * K();
+const fF = (kN, d = 1) => `${f(kN / K(), d)} ${uF()}`;
+const fM = (kNm, d = 1) => `${f(kNm / K(), d)} ${uF()}·m`;
+
+// ============ Geometría ============
+function poligono() {
+  const g = S.geo;
+  if (g.tipo === 'TN1') return TN1.poly;
+  if (g.tipo === 'rect') return [[-g.L/2,-g.B/2],[g.L/2,-g.B/2],[g.L/2,g.B/2],[-g.L/2,g.B/2]];
+  if (g.tipo === 'cuad') return [[-g.L/2,-g.L/2],[g.L/2,-g.L/2],[g.L/2,g.L/2],[-g.L/2,g.L/2]];
+  return String(g.poly).split('\n').map(l => l.trim()).filter(Boolean)
+    .map(l => l.split(/\s*;\s*|\t+|\s+/).filter(Boolean).map(num)).filter(p => p.length >= 2).map(p => [p[0], p[1]]);
+}
+function areaCentro(P) {
+  let A = 0, cx = 0, cy = 0;
+  for (let i = 0; i < P.length; i++) { const [x1,y1] = P[i], [x2,y2] = P[(i+1)%P.length]; const c = x1*y2 - x2*y1; A += c; cx += (x1+x2)*c; cy += (y1+y2)*c; }
+  A /= 2; if (Math.abs(A) < 1e-12) return {A:0, cx:0, cy:0};
+  return { A:Math.abs(A), cx:cx/(6*A), cy:cy/(6*A) };
+}
+function autoPilotes() {
+  const g = S.geo, n = +g.n, s = num(g.s), c = areaCentro(poligono());
+  if (n === 1) return [{x:c.cx, y:c.cy}];
+  if (n === 2) return [{x:c.cx - s/2, y:c.cy}, {x:c.cx + s/2, y:c.cy}];
+  const h = s*Math.sqrt(3)/2;
+  return [{x:c.cx - s/2, y:c.cy - h/3}, {x:c.cx + s/2, y:c.cy - h/3}, {x:c.cx, y:c.cy + 2*h/3}];
+}
+const pilotes = () => S.geo.piles.slice(0, +S.geo.n);
+function centroPilotes() { const p = pilotes(); return { x:p.reduce((s,q)=>s+q.x,0)/p.length, y:p.reduce((s,q)=>s+q.y,0)/p.length }; }
+function puntoP() { return S.geo.Pauto === '1' ? centroPilotes() : { x:num(S.geo.Px), y:num(S.geo.Py) }; }
+
+// ============ Reparto de cargas (encepado rígido) ============
+// Mx: momento que produce variación de reacciones en Y (dirección 1). My: variación en X (dirección 2).
+function reacciones(N, Mx, My) {
+  const p = pilotes(), n = p.length, c = centroPilotes(), P = puntoP();
+  const MxT = Mx + N*(P.y - c.y), MyT = My + N*(P.x - c.x);
+  const xr = p.map(q => q.x - c.x), yr = p.map(q => q.y - c.y);
+  if (n === 1) return { R:[N], flex:Math.hypot(MxT, MyT) };
+  if (n === 2) {
+    const L = Math.hypot(p[1].x-p[0].x, p[1].y-p[0].y) || 1, ex = (p[1].x-p[0].x)/L, ey = (p[1].y-p[0].y)/L;
+    const s = xr.map((x,i) => x*ex + yr[i]*ey), S2 = s.reduce((a,b)=>a+b*b, 0) || 1;
+    const Me = MyT*ex + MxT*ey, Mp = -MyT*ey + MxT*ex;
+    return { R:s.map(si => N/2 + Me*si/S2), flex:Math.abs(Mp)/2 };
+  }
+  const Ixx = xr.reduce((a,x)=>a+x*x,0), Iyy = yr.reduce((a,y)=>a+y*y,0), Ixy = xr.reduce((a,x,i)=>a+x*yr[i],0);
+  const det = Ixx*Iyy - Ixy*Ixy;
+  if (Math.abs(det) < 1e-9) return { R:p.map(()=>N/n), flex:Math.hypot(MxT,MyT)/n };
+  const a = (MyT*Iyy - MxT*Ixy)/det, b = (MxT*Ixx - MyT*Ixy)/det;
+  return { R:xr.map((x,i) => N/n + a*x + b*yr[i]), flex:0 };
+}
+
+// ============ Cálculo completo ============
+function calcular() {
+  const g = S.geo, h = num(g.h), poly = poligono(), ac = areaCentro(poly), p = pilotes(), n = p.length, P = puntoP();
+  const W = ac.A * h * toKN(S.gam);                       // kN
+  const Nd = toKN(S.N);
+  const MT1 = Math.abs(toKN(S.M1)) + Math.abs(toKN(S.V1))*h, MT2 = Math.abs(toKN(S.M2)) + Math.abs(toKN(S.V2))*h;
+  const Vpil = Math.hypot(toKN(S.V1), toKN(S.V2)) / n;
+  const d = h - num(g.rinf), z = num(g.kz) * d;
+  const casos = [];
+  const sg1 = MT1 ? [1,-1] : [1], sg2 = MT2 ? [1,-1] : [1];
+  for (const gam of [num(S.gG), num(S.gGf)]) for (const s1 of sg1) for (const s2 of sg2) {
+    const N = Nd + gam*W, r = reacciones(N, s1*MT1, s2*MT2);
+    casos.push({ gam, s1, s2, N, R:r.R, flex:r.flex });
+  }
+  // Envolventes por micropilote + tirantes
+  const fyd = Math.min(num(S.arm.fyk)/1.15, 400);         // MPa (EHE-08 art. 40: ≤ 400 N/mm² en tirantes)
+  const pil = p.map((q, i) => {
+    const dx = q.x - P.x, dy = q.y - P.y;
+    const ex = Math.max(0, Math.abs(dx) - 0.25*num(g.ax)), ey = Math.max(0, Math.abs(dy) - 0.25*num(g.ay));
+    let C = -Infinity, T = Infinity, infX = 0, infY = 0, supX = 0, supY = 0, vert = 0;
+    casos.forEach(cs => {
+      const R = cs.R[i]; C = Math.max(C, R); T = Math.min(T, R);
+      if (R > 0) { infX = Math.max(infX, R*ex/z); infY = Math.max(infY, R*ey/z); }
+      else { vert = Math.max(vert, -R); supX = Math.max(supX, -R*ex/z); supY = Math.max(supY, -R*ey/z); }
+    });
+    return { i, x:q.x, y:q.y, dx, dy, ex, ey, C, T, infX, infY, supX, supY, vert };
+  });
+  const NcEd = Math.max(0, ...pil.map(q => q.C)), NtEd = Math.max(0, ...pil.map(q => -q.T));
+  const Med = Math.max(...casos.map(c => c.flex));
+
+  // ---- Micropilote: tope estructural (Guía DGC) ----
+  const m = S.mp, de = num(m.de), t = num(m.t), vi = VIDAS.indexOf(+m.vida), re = CORR[+m.terreno][1][vi < 0 ? 2 : vi];
+  const di = de - 2*t, der = de - 2*re, D = num(m.D);
+  const Aa0 = Math.PI/4*(der*der - di*di);                 // mm²
+  const Aac = Aa0*num(m.Fuc), Aat = Aa0*num(m.Fut);
+  const fyda = Math.min(num(m.fy)/1.10, 400), fsd = Math.min(500/1.15, 400), fcd = num(m.fck)/1.5, As = num(m.As);
+  const Ac = Math.max(0, Math.PI/4*D*D - Aa0 - As);             // lechada neta, descontando armaduras
+  const NcRd = (0.85*Ac*fcd + As*fsd + Aac*fyda) * num(m.R) / (1.20*num(m.Fe)) / 1000;
+  const NtRd = (As*fsd + Aat*fyda) / 1.10 / 1000;
+  const Wpl = (der**3 - di**3)/6, McRd = Wpl*fyda*num(m.Fuf)/1e6;
+  const Av = 2*Aa0/Math.PI, VcRd = Av*fyda/Math.sqrt(3)/1000;
+  const uC = NcEd/NcRd + (McRd ? Med/McRd : 0), uT = NtEd ? NtEd/NtRd + (McRd ? Med/McRd : 0) : 0, uV = Vpil/VcRd;
+
+  // ---- Geotecnia ----
+  const Dm = D/1000, sumC = S.estratos.reduce((a,e)=>a + num(e.L)*toKN(e.rf), 0);
+  const Rcd = Math.PI*Dm*sumC/num(S.Fr), Rtd = Math.PI*Dm*sumC*num(S.ct)/num(S.Fr);
+  const Ltot = S.estratos.reduce((a,e)=>a+num(e.L),0);
+  const sinGeo = sumC <= 0;
+
+  // ---- Armado ----
+  const A = dd => Math.PI*dd*dd/4, a = S.arm, banda = num(a.banda);
+  const nInf = Math.floor(banda/(num(a.infs)/100) + 1e-9) + 1, nSup = Math.floor(banda/(num(a.sups)/100) + 1e-9) + 1;
+  const AsInf = nInf*A(+a.infd), AsSup = nSup*A(+a.supd), AsV = num(a.vn)*A(+a.vd);
+  const capInf = AsInf*fyd/1000, capSup = AsSup*fyd/1000, capV = AsV*fyd/1000;
+  const tir = pil.map(q => ({ ...q,
+    reqInfX:q.infX*1000/fyd, reqInfY:q.infY*1000/fyd, reqSupX:q.supX*1000/fyd, reqSupY:q.supY*1000/fyd, reqV:q.vert*1000/fyd }));
+  const maxT = k => Math.max(0, ...pil.map(q => q[k]));
+  const uInf = Math.max(maxT('infX'), maxT('infY'))/capInf, uSup = Math.max(maxT('supX'), maxT('supY'))/capSup, uVert = maxT('vert')/capV;
+  const vmax = Math.max(...p.map(q => Math.hypot(q.x-P.x, q.y-P.y))) - Math.max(num(g.ax), num(g.ay))/2;
+
+  return { poly, ac, W, Nd, MT1, MT2, Vpil, h, d, z, casos, pil:tir, NcEd, NtEd, Med, P,
+    mp:{ re, di, der, Aa0, Aac, Aat, fyda, fcd, fsd, Ac, NcRd, NtRd, Wpl, McRd, Av, VcRd, uC, uT, uV },
+    geo:{ Rcd, Rtd, Ltot, sinGeo, uGc:NcEd/Rcd, uGt:NtEd ? NtEd/Rtd : 0 },
+    arm:{ fyd, nInf, nSup, AsInf, AsSup, AsV, capInf, capSup, capV, uInf:isFinite(uInf)?uInf:0, uSup:isFinite(uSup)?uSup:0, uVert:isFinite(uVert)?uVert:0 },
+    rigido: vmax <= 2*h, vmax };
+}
+
+// ============ Dibujo ============
+function svgPlanta(r, w = 420) {
+  const pts = r.poly, p = r.pil;
+  if (!pts.length) return '';
+  const xs = pts.map(q=>q[0]).concat(p.map(q=>q.x)), ys = pts.map(q=>q[1]).concat(p.map(q=>q.y));
+  const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const pad = 46, sc = Math.min((w - 2*pad)/((maxx-minx)||1), 300/((maxy-miny)||1));
+  const H = (maxy-miny)*sc + 2*pad;
+  const X = x => pad + (x-minx)*sc + ((w-2*pad) - (maxx-minx)*sc)/2, Y = y => H - pad - (y-miny)*sc;
+  const rad = Math.max(5, num(S.mp.D)/2000*sc);
+  let s = `<svg viewBox="0 0 ${w} ${H}" width="100%" style="max-width:${w}px;background:#fafafa;border:1px solid #e5e7eb;border-radius:8px">`;
+  s += `<polygon points="${pts.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="#e0e7ef" stroke="#1e3a5f" stroke-width="2"/>`;
+  p.forEach(q => s += `<line x1="${X(r.P.x)}" y1="${Y(r.P.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="#16a34a" stroke-dasharray="5 4"/>`);
+  if (+S.geo.ax || +S.geo.ay) s += `<rect x="${X(r.P.x-num(S.geo.ax)/2)}" y="${Y(r.P.y+num(S.geo.ay)/2)}" width="${num(S.geo.ax)*sc}" height="${num(S.geo.ay)*sc}" fill="none" stroke="#e8590c" stroke-width="1.5"/>`;
+  s += `<path d="M${X(r.P.x)-7},${Y(r.P.y)} h14 M${X(r.P.x)},${Y(r.P.y)-7} v14" stroke="#e8590c" stroke-width="2.5"/>`;
+  p.forEach((q,i) => {
+    s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${rad}" fill="#fff" stroke="#1e3a5f" stroke-width="2"/>`;
+    const dy = q.y >= r.P.y ? -rad-20 : rad+14;
+    s += `<text x="${X(q.x)}" y="${Y(q.y)+dy}" font-size="11" text-anchor="middle" fill="#1e3a5f" font-weight="700">M${i+1}</text>`;
+    s += `<text x="${X(q.x)}" y="${Y(q.y)+dy+12}" font-size="10" text-anchor="middle" fill="#374151">C ${f(q.C/K(),1)} · T ${f(Math.min(0,q.T)/K(),1)}</text>`;
+  });
+  // ejes
+  s += `<g stroke="#6b7280" fill="#6b7280" font-size="11"><line x1="12" y1="${H-12}" x2="42" y2="${H-12}"/><text x="45" y="${H-8}">X</text>
+        <line x1="12" y1="${H-12}" x2="12" y2="${H-42}"/><text x="8" y="${H-46}">Y</text></g>`;
+  if (S.geo.tipo === 'TN1') s += `<text x="${X(0)}" y="${Y(miny)+18}" font-size="11" text-anchor="middle" fill="#6b7280">LADO CALZADA</text>`;
+  return s + '</svg>';
+}
+
+// ============ Interfaz ============
+const badge = u => `<span class="badge ${u <= 1 ? 'ok' : 'ko'}">${u <= 1 ? 'CUMPLE' : 'NO CUMPLE'} · ${f(u*100,0)} %</span>`;
+function htmlResultados(r) {
+  const m = r.mp, a = r.arm;
+  let h = `<h3>Reacciones en micropilotes (envolvente)</h3>
+  <div class="hint" style="margin-top:0">Peso propio encepado W = ${fF(r.W)} (área ${f(r.ac.A,3)} m² × ${f(r.h,2)} m) · M total dir. 1 = ${fM(r.MT1)} · M total dir. 2 = ${fM(r.MT2)} · Cortante por micropilote = ${fF(r.Vpil)}${r.Med ? ` · Flector en micropilote = ${fM(r.Med,2)}` : ''}</div>
+  <table><thead><tr><th>Micropilote</th><th>x</th><th>y</th><th>Compresión máx.</th><th>Tracción máx.</th></tr></thead><tbody>
+  ${r.pil.map(q => `<tr><td>M${q.i+1}</td><td>${f(q.x,3)}</td><td>${f(q.y,3)}</td><td>${q.C > 0 ? fF(q.C) : '—'}</td><td>${q.T < 0 ? fF(q.T) : '—'}</td></tr>`).join('')}
+  </tbody></table>
+
+  <h3>Micropilote — tope estructural</h3>
+  <table><thead><tr><th>Comprobación</th><th>Solicitación</th><th>Resistencia</th><th></th></tr></thead><tbody>
+    <tr><td>Compresión${r.Med ? ' + flexión' : ''}</td><td>${fF(r.NcEd)}</td><td>Nc,Rd = ${fF(m.NcRd)}${r.Med ? ` · Mc,Rd = ${fM(m.McRd,2)}` : ''}</td><td>${badge(m.uC)}</td></tr>
+    <tr><td>Tracción${r.Med ? ' + flexión' : ''}</td><td>${r.NtEd ? fF(-r.NtEd) : '—'}</td><td>Nt,Rd = ${fF(m.NtRd)}</td><td>${r.NtEd ? badge(m.uT) : '<span class="hint">sin tracciones</span>'}</td></tr>
+    <tr><td>Cortante</td><td>${fF(r.Vpil)}</td><td>Vc,Rd = ${fF(m.VcRd)}</td><td>${badge(m.uV)}</td></tr>
+  </tbody></table>
+  ${m.uV > 0.5 ? '<div class="warnbox">El cortante supera 0,5·Vc,Rd: hay que reducir la resistencia a flexión por interacción con el cortante.</div>' : ''}
+
+  <h3>Micropilote — tope geotécnico (fuste)</h3>`;
+  h += r.geo.sinGeo ? `<div class="warnbox">Introduce el rozamiento límite r<sub>f,lím</sub> de cada estrato (apartado 4) para hacer la comprobación geotécnica.</div>` :
+  `<table><thead><tr><th>Comprobación</th><th>Solicitación</th><th>Resistencia</th><th></th></tr></thead><tbody>
+    <tr><td>Hundimiento</td><td>${fF(r.NcEd)}</td><td>Rc,d = ${fF(r.geo.Rcd)}</td><td>${badge(r.geo.uGc)}</td></tr>
+    <tr><td>Arranque</td><td>${r.NtEd ? fF(-r.NtEd) : '—'}</td><td>Rt,d = ${fF(r.geo.Rtd)}</td><td>${r.NtEd ? badge(r.geo.uGt) : '<span class="hint">sin tracciones</span>'}</td></tr>
+  </tbody></table>`;
+  h += `<h3>Encepado — bielas y tirantes</h3>
+  <div class="hint" style="margin-top:0">Canto útil d = ${f(r.d,3)} m · brazo z = ${f(r.z,3)} m · f<sub>yd</sub> = ${f(a.fyd,0)} MPa · ${r.rigido ? `Encepado <b>rígido</b> (v = ${f(r.vmax,2)} m ≤ 2h)` : `<b class="ko">Encepado flexible (v = ${f(r.vmax,2)} m > 2h): el método de bielas y tirantes de encepado rígido no es aplicable tal cual</b>`}</div>
+  <table><thead><tr><th>Micropilote</th><th>Tirante inf. X</th><th>Tirante inf. Y</th><th>Suspensión</th><th>Tirante sup. X</th><th>Tirante sup. Y</th></tr></thead><tbody>
+  ${r.pil.map(q => `<tr><td>M${q.i+1}</td>${['infX','infY','vert','supX','supY'].map(k => `<td>${q[k] ? `${fF(q[k])}<br><span class="hint">${f(q[k]*1000/a.fyd,0)} mm²</span>` : '—'}</td>`).join('')}</tr>`).join('')}
+  </tbody></table>
+  <table style="margin-top:8px"><thead><tr><th>Armadura</th><th>Dispuesta en banda</th><th>Capacidad</th><th>Tirante máx.</th><th></th></tr></thead><tbody>
+    <tr><td>Parrilla inferior</td><td>${a.nInf}Ø${S.arm.infd} = ${f(a.AsInf,0)} mm²</td><td>${fF(a.capInf)}</td><td>${fF(a.uInf*a.capInf)}</td><td>${badge(a.uInf)}</td></tr>
+    <tr><td>Parrilla superior</td><td>${a.nSup}Ø${S.arm.supd} = ${f(a.AsSup,0)} mm²</td><td>${fF(a.capSup)}</td><td>${fF(a.uSup*a.capSup)}</td><td>${badge(a.uSup)}</td></tr>
+    <tr><td>Suspensión (por micropilote)</td><td>${S.arm.vn}Ø${S.arm.vd} = ${f(a.AsV,0)} mm²</td><td>${fF(a.capV)}</td><td>${fF(a.uVert*a.capV)}</td><td>${badge(a.uVert)}</td></tr>
+  </tbody></table>
+  <div class="hint">No incluido (comprobar aparte): tensiones en nudos y bielas, anclaje de los tirantes más allá del eje del micropilote, soldadura de las barras de suspensión y punzonamiento.</div>`;
+  return h;
+}
+function veredicto(r) {
+  const us = [r.mp.uC, r.mp.uT, r.mp.uV, r.arm.uInf, r.arm.uSup, r.arm.uVert];
+  if (!r.geo.sinGeo) us.push(r.geo.uGc, r.geo.uGt);
+  const max = Math.max(...us.filter(isFinite));
+  return { ok:max <= 1 && r.rigido, max };
+}
+
+// ============ Comprobaciones (estilo listado normativo) ============
+const REF = {
+  rig:'EHE-08, art. 58.2 — Clasificación de encepados (rígido si v ≤ 2h)',
+  bt:'EHE-08, art. 58.4 — Encepados rígidos: método de bielas y tirantes',
+  tir:'EHE-08, art. 40.2 — Capacidad resistente de tirantes (fyd ≤ 400 N/mm²)',
+  est:'Guía de micropilotes DGC, apdo. 3.6 — Fallo estructural del micropilote',
+  corr:'Guía de micropilotes DGC, tabla 2.4 — Reducción de espesor por corrosión',
+  geo:'Guía de micropilotes DGC, cap. 3 — Resistencia por fuste'
+};
+function comprobaciones(r) {
+  const m = r.mp, a = r.arm, L = [], N = (x,d=1) => f(x/K(), d);
+  const add = (grp, nombre, ref, expr, u, estado) => L.push({grp, nombre, ref, expr, u, estado: estado || (u <= 1 ? 'ok' : 'ko')});
+  add('Encepado', 'Clasificación: encepado rígido', REF.rig,
+      `v = ${f(r.vmax,3)} m ≤ 2·h = ${f(2*r.h,3)} m`, r.vmax/(2*r.h), r.rigido ? 'ok' : 'ko');
+  // Micropilote estructural
+  add('Micropilote · estructural', 'Sección de cálculo de la armadura tubular (corrosión)', REF.corr,
+      `re = ${f(m.re,2)} mm → Aa = π/4·[(${f(num(S.mp.de),1)} − 2·${f(m.re,2)})² − ${f(m.di,1)}²] = ${f(m.Aa0,0)} mm²`, 0, 'na');
+  add('Micropilote · estructural', r.Med ? 'Compresión + flexión' : 'Compresión (tope estructural)', REF.est,
+      r.Med ? `Nc,Ed/Nc,Rd + Mc,Ed/Mc,Rd = ${N(r.NcEd)}/${N(m.NcRd)} + ${N(r.Med,2)}/${N(m.McRd,2)} = ${f(m.uC,3)} ≤ 1`
+            : `Nc,Ed = ${N(r.NcEd)} ≤ Nc,Rd = ${N(m.NcRd)} ${uF()}`, m.uC);
+  if (r.NtEd) add('Micropilote · estructural', r.Med ? 'Tracción + flexión' : 'Tracción (tope estructural)', REF.est,
+      r.Med ? `Nt,Ed/Nt,Rd + Mc,Ed/Mc,Rd = ${N(r.NtEd)}/${N(m.NtRd)} + ${N(r.Med,2)}/${N(m.McRd,2)} = ${f(m.uT,3)} ≤ 1`
+            : `Nt,Ed = ${N(r.NtEd)} ≤ Nt,Rd = ${N(m.NtRd)} ${uF()}`, m.uT);
+  else add('Micropilote · estructural', 'Tracción (tope estructural)', REF.est, 'No hay micropilotes traccionados', 0, 'na');
+  add('Micropilote · estructural', 'Cortante', REF.est, `V,Ed = ${N(r.Vpil)} ≤ Vc,Rd = ${N(m.VcRd)} ${uF()}`, m.uV);
+  add('Micropilote · estructural', 'Interacción cortante-flexión', REF.est,
+      `V,Ed = ${N(r.Vpil)} ≤ 0,5·Vc,Rd = ${N(0.5*m.VcRd)} ${uF()} (no reduce la resistencia a flexión)`, r.Vpil/(0.5*m.VcRd));
+  // Geotecnia
+  if (r.geo.sinGeo) {
+    add('Micropilote · geotécnica', 'Hundimiento por fuste', REF.geo, 'Faltan los rozamientos límite r<sub>f,lím</sub> de los estratos', 0, 'pend');
+    add('Micropilote · geotécnica', 'Arranque por fuste', REF.geo, 'Faltan los rozamientos límite r<sub>f,lím</sub> de los estratos', 0, 'pend');
+  } else {
+    add('Micropilote · geotécnica', 'Hundimiento por fuste', REF.geo, `Nc,Ed = ${N(r.NcEd)} ≤ Rc,d = π·D·Σ(Lᵢ·r<sub>f,i</sub>)/F<sub>r</sub> = ${N(r.geo.Rcd)} ${uF()}`, r.geo.uGc);
+    if (r.NtEd) add('Micropilote · geotécnica', 'Arranque por fuste', REF.geo, `Nt,Ed = ${N(r.NtEd)} ≤ Rt,d = ${N(r.geo.Rtd)} ${uF()}`, r.geo.uGt);
+    else add('Micropilote · geotécnica', 'Arranque por fuste', REF.geo, 'No hay micropilotes traccionados', 0, 'na');
+  }
+  // Bielas y tirantes
+  const mx = k => Math.max(0, ...r.pil.map(q => q[k]));
+  add('Encepado · bielas y tirantes', 'Tensión de cálculo del acero en tirantes', REF.tir, `fyd = min(fyk/1,15 ; 400) = ${f(a.fyd,0)} N/mm²`, 0, 'na');
+  add('Encepado · bielas y tirantes', 'Tirante inferior (parrilla inferior)', REF.bt + ' · ' + REF.tir.split(' — ')[0],
+      `T,d = ${N(Math.max(mx('infX'),mx('infY')))} ≤ As·fyd = ${a.nInf}Ø${S.arm.infd}·${f(a.fyd,0)} = ${N(a.capInf)} ${uF()}`, a.uInf, mx('infX')+mx('infY') ? null : 'na');
+  add('Encepado · bielas y tirantes', 'Tirante superior (parrilla superior)', REF.bt + ' · ' + REF.tir.split(' — ')[0],
+      `T,d = ${N(Math.max(mx('supX'),mx('supY')))} ≤ As·fyd = ${a.nSup}Ø${S.arm.supd}·${f(a.fyd,0)} = ${N(a.capSup)} ${uF()}`, a.uSup, mx('supX')+mx('supY') ? null : 'na');
+  add('Encepado · bielas y tirantes', 'Armadura de suspensión del micropilote traccionado', REF.tir,
+      `T,d = ${N(mx('vert'))} ≤ ${S.arm.vn}Ø${S.arm.vd}·${f(a.fyd,0)} = ${N(a.capV)} ${uF()}`, a.uVert, mx('vert') ? null : 'na');
+  // No comprobado
+  ['Tensiones en nudos y bielas de compresión (EHE-08, art. 40.3 y 40.4)', 'Anclaje de tirantes más allá del eje del micropilote (EHE-08, art. 69.5)',
+   'Soldadura de las barras de suspensión al micropilote', 'Punzonamiento del encepado'].forEach(t => L.push({grp:'No incluido en este cálculo', nombre:t, ref:'', expr:'Comprobar aparte', u:0, estado:'no'}));
+  return L;
+}
+function htmlComprobaciones(r, compacto) {
+  const L = comprobaciones(r);
+  const cnt = k => L.filter(x => x.estado === k).length;
+  const etq = { ok:'CUMPLE', ko:'NO CUMPLE', na:'INFORMATIVO', pend:'PENDIENTE', no:'NO COMPROBADO' };
+  const cls = { ok:'ok', ko:'ko', na:'na', pend:'pend', no:'na' };
+  let h = `<div class="resumen-cmp"><span class="badge ok">${cnt('ok')} cumplen</span><span class="badge ko">${cnt('ko')} no cumplen</span>${cnt('pend') ? `<span class="badge pend">${cnt('pend')} pendientes</span>` : ''}<span class="badge na">${cnt('no')} no comprobadas</span></div>`;
+  h += `<table class="cmp"><thead><tr><th>Comprobación</th><th>Valores</th><th style="text-align:right">Aprov.</th><th style="text-align:right">Estado</th></tr></thead><tbody>`;
+  let g = '';
+  L.forEach(x => {
+    if (x.grp !== g) { g = x.grp; h += `<tr class="grp"><td colspan="4">${g}</td></tr>`; }
+    h += `<tr><td><b>${x.nombre}</b>${x.ref ? `<div class="ref">${x.ref}</div>` : ''}</td><td class="expr">${x.expr}</td>
+      <td class="r">${x.estado === 'ok' || x.estado === 'ko' ? f(x.u*100,0) + ' %' : '—'}</td>
+      <td class="r"><span class="badge ${cls[x.estado]}">${etq[x.estado]}</span></td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+// ============ Informe ============
+function htmlInforme(r) {
+  const m = r.mp, a = r.arm, fecha = S.inf.fecha ? new Date(S.inf.fecha+'T12:00').toLocaleDateString('es-ES') : '';
+  const v = veredicto(r);
+  const tipo = {TN1:'Sección TN1', rect:'Rectangular', cuad:'Cuadrada', poly:'Polígono personalizado'}[S.geo.tipo];
+  const feTxt = (FE.find(x => x[0] == S.mp.Fe) || [0,''])[1];
+  return `<h1>Comprobación de micropilotes y encepado</h1>
+  <div class="hint" style="margin:2px 0 10px">${esc(S.inf.obra)}${S.inf.elem ? ' · ' + esc(S.inf.elem) : ''}${fecha ? ' · ' + fecha : ''}${S.inf.autor ? ' · ' + esc(S.inf.autor) : ''}</div>
+  <div id="veredicto" class="${v.ok ? 'ok' : 'ko'}" style="margin:0">${v.ok ? 'CUMPLE' : 'NO CUMPLE'} — aprovechamiento máximo ${f(v.max*100,0)} %</div>
+
+  <h2>1. Normativa y criterios</h2>
+  <ul><li>Micropilotes: <i>Guía para el proyecto y la ejecución de micropilotes en obras de carretera</i> (Ministerio de Fomento, DGC).</li>
+  <li>Encepado: método de bielas y tirantes para encepados rígidos (EHE-08, art. 58.4 y 40), con f<sub>yd</sub> ≤ 400 MPa en tirantes.</li>
+  <li>Reparto de cargas: encepado rígido. Rᵢ = N/n + reparto lineal del momento respecto al centro de los micropilotes.</li>
+  <li>Momento en cabeza: M = |Md| + |Vd|·h. Se consideran ambos sentidos de cada dirección. Peso propio con γG = ${f(num(S.gG),2)} (desfavorable) y ${f(num(S.gGf),2)} (favorable).</li>
+  <li>Unidades: ${uF()}, ${uF()}·m${S.unit === 't' ? ' (1 t = 9,81 kN)' : ''}.</li></ul>
+
+  <h2>2. Acciones de cálculo</h2>
+  <table><tbody>
+    <tr><td>Axil Nd</td><td>${fF(r.Nd)}</td><td>Peso propio encepado W</td><td>${fF(r.W)}</td></tr>
+    <tr><td>Dirección 1: Md1 / Vd1</td><td>${fM(toKN(S.M1))} / ${fF(toKN(S.V1))}</td><td>M total dir. 1</td><td>${fM(r.MT1)}</td></tr>
+    <tr><td>Dirección 2: Md2 / Vd2</td><td>${fM(toKN(S.M2))} / ${fF(toKN(S.V2))}</td><td>M total dir. 2</td><td>${fM(r.MT2)}</td></tr>
+  </tbody></table>
+
+  <h2>3. Geometría</h2>
+  <table><tbody>
+    <tr><td>Planta</td><td>${tipo} · área ${f(r.ac.A,3)} m²</td><td>Canto h</td><td>${f(r.h,2)} m</td></tr>
+    <tr><td>Nº micropilotes</td><td>${r.pil.length}</td><td>Canto útil d / brazo z</td><td>${f(r.d,3)} / ${f(r.z,3)} m</td></tr>
+    <tr><td>Punto de aplicación</td><td>(${f(r.P.x,3)} ; ${f(r.P.y,3)}) m</td><td>Pilar/placa</td><td>${f(num(S.geo.ax),2)} × ${f(num(S.geo.ay),2)} m</td></tr>
+  </tbody></table>
+  <div style="margin-top:8px">${svgPlanta(r, 380)}</div>
+
+  <h2>4. Reacciones en micropilotes</h2>
+  <table><thead><tr><th>Micropilote</th><th>x (m)</th><th>y (m)</th><th>Compresión máx.</th><th>Tracción máx.</th></tr></thead><tbody>
+  ${r.pil.map(q => `<tr><td>M${q.i+1}</td><td>${f(q.x,3)}</td><td>${f(q.y,3)}</td><td>${q.C > 0 ? fF(q.C) : '—'}</td><td>${q.T < 0 ? fF(q.T) : '—'}</td></tr>`).join('')}
+  </tbody></table>
+
+  <h2>5. Micropilote — comprobación estructural</h2>
+  <table><tbody>
+    <tr><td>Armadura tubular</td><td>${S.mp.acero} Ø${f(num(S.mp.de),1)} × ${f(num(S.mp.t),1)} mm · fy = ${f(num(S.mp.fy),0)} MPa</td><td>Perforación / lechada</td><td>Ø${S.mp.D} mm · fck = ${f(num(S.mp.fck),0)} MPa</td></tr>
+    <tr><td>Corrosión</td><td>${CORR[+S.mp.terreno][0]}, ${S.mp.vida} años → re = ${f(m.re,2)} mm</td><td>Unión</td><td>Fu,c = ${f(num(S.mp.Fuc),2)} · Fu,t = ${f(num(S.mp.Fut),2)} · Fu,f = ${f(num(S.mp.Fuf),2)}</td></tr>
+    <tr><td>Ejecución / pandeo</td><td>Fe = ${f(num(S.mp.Fe),2)} (${feTxt}) · R = ${f(num(S.mp.R),2)}</td><td>Secciones</td><td>Aa = ${f(m.Aa0,0)} mm² · Ac = ${f(m.Ac,0)} mm²</td></tr>
+  </tbody></table>
+  <ul>
+    <li><code>Aa = π/4·[(de − 2·re)² − di²]·Fu</code> · <code>Ac = π/4·D² − Aa − As</code> · <code>fyd = fy/1,10 ≤ 400 MPa</code> = ${f(m.fyda,1)} MPa · <code>fcd = fck/1,50</code> = ${f(m.fcd,2)} MPa</li>
+    <li><code>Nc,Rd = (0,85·Ac·fcd + As·fsd + Aa·fyd)·R / (1,20·Fe)</code> = <b>${fF(m.NcRd)}</b></li>
+    <li><code>Nt,Rd = (As·fsd + Aa·fyd) / 1,10</code> = <b>${fF(m.NtRd)}</b></li>
+    <li><code>Mc,Rd = Wpl·fyd·Fu,f</code>, Wpl = ${f(m.Wpl,0)} mm³ = <b>${fM(m.McRd,2)}</b> · <code>Vc,Rd = (2·Aa/π)·fyd/√3</code> = <b>${fF(m.VcRd)}</b></li>
+  </ul>
+  <table><thead><tr><th>Comprobación</th><th>Solicitación</th><th>Resistencia</th><th>Aprovechamiento</th></tr></thead><tbody>
+    <tr><td>Compresión${r.Med ? ' + flexión' : ''}</td><td>${fF(r.NcEd)}</td><td>${fF(m.NcRd)}</td><td>${badge(m.uC)}</td></tr>
+    <tr><td>Tracción${r.Med ? ' + flexión' : ''}</td><td>${r.NtEd ? fF(r.NtEd) : '—'}</td><td>${fF(m.NtRd)}</td><td>${r.NtEd ? badge(m.uT) : '—'}</td></tr>
+    <tr><td>Cortante</td><td>${fF(r.Vpil)}</td><td>${fF(m.VcRd)}</td><td>${badge(m.uV)}</td></tr>
+  </tbody></table>
+
+  <h2>6. Micropilote — comprobación geotécnica</h2>
+  ${r.geo.sinGeo ? '<p>No se han introducido rozamientos por fuste: comprobación pendiente.</p>' : `
+  <table><thead><tr><th>Estrato</th><th>Espesor (m)</th><th>r<sub>f,lím</sub></th></tr></thead><tbody>
+    ${S.estratos.map(e => `<tr><td>${esc(e.n)}</td><td>${f(num(e.L),2)}</td><td>${f(num(e.rf),1)} ${uF()}/m²</td></tr>`).join('')}</tbody></table>
+  <ul><li><code>R = π·D·Σ(Lᵢ·r<sub>f,lím,i</sub>)/F<sub>r</sub></code>, D = ${S.mp.D} mm, F<sub>r</sub> = ${f(num(S.Fr),2)}, coef. a tracción = ${f(num(S.ct),2)}. Punta despreciada.</li></ul>
+  <table><thead><tr><th>Comprobación</th><th>Solicitación</th><th>Resistencia</th><th>Aprovechamiento</th></tr></thead><tbody>
+    <tr><td>Hundimiento</td><td>${fF(r.NcEd)}</td><td>${fF(r.geo.Rcd)}</td><td>${badge(r.geo.uGc)}</td></tr>
+    <tr><td>Arranque</td><td>${r.NtEd ? fF(r.NtEd) : '—'}</td><td>${fF(r.geo.Rtd)}</td><td>${r.NtEd ? badge(r.geo.uGt) : '—'}</td></tr></tbody></table>`}
+
+  <h2>7. Encepado — bielas y tirantes</h2>
+  <ul><li>Micropilote comprimido: biela desde el pilar → tirante inferior <code>T = R·a/z</code>, descompuesto en X e Y (a = distancia en planta − 0,25·dimensión del pilar).</li>
+  <li>Micropilote traccionado: tirante vertical de suspensión <code>T = |R|</code> y tirante superior <code>T = |R|·a/z</code>.</li>
+  <li><code>As = T/fyd</code>, fyd = ${f(a.fyd,0)} MPa. Banda eficaz sobre micropilote: ${f(num(S.arm.banda),2)} m. ${r.rigido ? 'Encepado rígido' : 'ATENCIÓN: encepado flexible'} (v = ${f(r.vmax,2)} m; 2h = ${f(2*r.h,2)} m).</li></ul>
+  <table><thead><tr><th>Micropilote</th><th>Inf. X</th><th>Inf. Y</th><th>Suspensión</th><th>Sup. X</th><th>Sup. Y</th></tr></thead><tbody>
+  ${r.pil.map(q => `<tr><td>M${q.i+1}</td>${['infX','infY','vert','supX','supY'].map(k => `<td>${q[k] ? `${fF(q[k])} · ${f(q[k]*1000/a.fyd,0)} mm²` : '—'}</td>`).join('')}</tr>`).join('')}
+  </tbody></table>
+  <table style="margin-top:6px"><thead><tr><th>Armadura</th><th>Dispuesta</th><th>Capacidad</th><th>Aprovechamiento</th></tr></thead><tbody>
+    <tr><td>Parrilla inferior</td><td>Ø${S.arm.infd} c/${S.arm.infs} → ${a.nInf}Ø${S.arm.infd} en banda (${f(a.AsInf,0)} mm²)</td><td>${fF(a.capInf)}</td><td>${badge(a.uInf)}</td></tr>
+    <tr><td>Parrilla superior</td><td>Ø${S.arm.supd} c/${S.arm.sups} → ${a.nSup}Ø${S.arm.supd} en banda (${f(a.AsSup,0)} mm²)</td><td>${fF(a.capSup)}</td><td>${badge(a.uSup)}</td></tr>
+    <tr><td>Suspensión</td><td>${S.arm.vn}Ø${S.arm.vd} por micropilote (${f(a.AsV,0)} mm²)</td><td>${fF(a.capV)}</td><td>${badge(a.uVert)}</td></tr>
+  </tbody></table>
+  <p class="hint">No incluido en este cálculo: tensiones en nudos y bielas, longitudes de anclaje de tirantes, soldaduras y punzonamiento.</p>
+  <h2>8. Listado de comprobaciones</h2>
+  ${htmlComprobaciones(r)}
+  ${S.inf.notas ? `<h2>Observaciones</h2><p>${esc(S.inf.notas).replace(/\n/g,'<br>')}</p>` : ''}`;
+}
+
+// ============ Pintado ============
+function opciones() {
+  document.getElementById('sel-tubo').innerHTML = TUBOS.map(([d,t]) => `<option value="${d}x${t}">Ø${String(d).replace('.',',')} × ${String(t).replace('.',',')}</option>`).join('') + '<option value="custom">Otro (personalizado)</option>';
+  document.getElementById('sel-acero').innerHTML = Object.keys(ACEROS).map(k => `<option value="${k}">${k}${ACEROS[k] ? ' (' + ACEROS[k] + ' MPa)' : ''}</option>`).join('');
+  document.getElementById('sel-D').innerHTML = PERFS.map(d => `<option value="${d}">Ø${d}</option>`).join('');
+  document.getElementById('sel-Fe').innerHTML = FE.map(([v,t]) => `<option value="${v}">${String(v.toFixed(2)).replace('.',',')} — ${t}</option>`).join('');
+  document.getElementById('sel-terreno').innerHTML = CORR.map((c,i) => `<option value="${i}">${c[0]}</option>`).join('');
+  document.getElementById('sel-vida').innerHTML = VIDAS.map(v => `<option value="${v}">${v}</option>`).join('');
+  document.querySelectorAll('.sel-dia').forEach(s => s.innerHTML = DIAS.map(d => `<option value="${d}">Ø${d}</option>`).join(''));
+}
+const valor = path => path.split('.').reduce((o,k) => o == null ? o : o[k], S);
+function rellenar() {
+  document.querySelectorAll('[data-g]').forEach(i => { if (document.activeElement === i) return; const v = valor(i.dataset.g); i.value = i.tagName === 'SELECT' ? String(v) : vIn(v); });
+}
+function pintarPilotes() {
+  const fixed = S.geo.tipo === 'TN1';
+  document.getElementById('tabla-pilotes').innerHTML = pilotes().map((q,i) =>
+    `<tr><td>M${i+1}</td><td><input data-p="${i}.x" value="${vIn(q.x)}" ${fixed?'disabled':''} inputmode="decimal"></td><td><input data-p="${i}.y" value="${vIn(q.y)}" ${fixed?'disabled':''} inputmode="decimal"></td></tr>`).join('');
+}
+function pintarEstratos() {
+  document.getElementById('tabla-estratos').innerHTML = S.estratos.map((e,i) =>
+    `<tr><td><input data-e="${i}.n" value="${esc(e.n)}" style="text-align:left"></td><td><input data-e="${i}.L" value="${vIn(e.L)}" inputmode="decimal"></td><td><input data-e="${i}.rf" value="${vIn(e.rf)}" inputmode="decimal"></td><td><button class="mini" data-del="${i}">✕</button></td></tr>`).join('');
+}
+function visibilidad() {
+  const t = S.geo.tipo, show = (sel, on) => document.querySelectorAll(sel).forEach(e => e.style.display = on ? '' : 'none');
+  show('.solo-rect', t === 'rect' || t === 'cuad'); show('.solo-rectonly', t === 'rect'); show('.solo-poly', t === 'poly');
+  show('.solo-auto', t !== 'TN1'); show('.solo-tubocustom', S.mp.tubo === 'custom');
+  document.getElementById('sel-n').disabled = t === 'TN1';
+  document.querySelectorAll('.Pman').forEach(i => i.disabled = S.geo.Pauto === '1');
+  document.querySelectorAll('.uF').forEach(e => e.textContent = uF());
+  document.querySelectorAll('.uM').forEach(e => e.textContent = uF() + '·m');
+  document.querySelectorAll('.uS').forEach(e => e.textContent = uF() + '/m²');
+}
+function recalc() {
+  visibilidad();
+  const r = calcular();
+  if (S.geo.Pauto === '1') { S.geo.Px = +r.P.x.toFixed(4); S.geo.Py = +r.P.y.toFixed(4); }
+  rellenar();
+  document.getElementById('out-re').value = f(r.mp.re, 2);
+  document.getElementById('out-Ltot').value = f(r.geo.Ltot, 2);
+  document.getElementById('dibujo').innerHTML = svgPlanta(r);
+  document.getElementById('resultados').innerHTML = htmlResultados(r);
+  const v = veredicto(r), el = document.getElementById('veredicto');
+  el.className = v.ok ? 'ok' : 'ko';
+  el.innerHTML = `${v.ok ? '✔ CUMPLE' : '✘ NO CUMPLE'} — aprovechamiento máximo ${f(v.max*100,0)} %${r.rigido ? '' : ' · encepado flexible'}${r.geo.sinGeo ? ' · comprobación geotécnica pendiente (faltan r<sub>f,lím</sub>)' : ''}`;
+  document.getElementById('comprobaciones').innerHTML = htmlComprobaciones(r);
+  document.getElementById('informe').innerHTML = htmlInforme(r);
+  guardar();
+}
+function todo() { pintarPilotes(); pintarEstratos(); recalc(); }
+
+// ============ Eventos ============
+function setPath(o, path, v) { const p = path.split('.'); let t = o; for (let i = 0; i < p.length-1; i++) t = t[p[i]]; t[p[p.length-1]] = v; }
+function onInput(e) {
+  const t = e.target;
+  if (t.dataset.p) { const [i,k] = t.dataset.p.split('.'); S.geo.piles[+i][k] = num(t.value); recalc(); return; }
+  if (t.dataset.e) { const [i,k] = t.dataset.e.split('.'); S.estratos[+i][k] = k === 'n' ? t.value : num(t.value); recalc(); return; }
+  if (!t.dataset.g) return;
+  const g = t.dataset.g, val = t.dataset.t === 's' ? t.value : num(t.value);
+  setPath(S, g, val);
+  if (e.type !== 'change' && t.tagName === 'SELECT') return;
+  // dependencias
+  if (g === 'geo.tipo') {
+    if (val === 'TN1') { S.geo.n = 3; S.geo.piles = clone(TN1.piles); }
+    else { S.geo.piles = autoPilotes(); }
+    pintarPilotes();
+  }
+  if (g === 'geo.n' || g === 'geo.s' || ((g === 'geo.L' || g === 'geo.B' || g === 'geo.poly') && S.geo.tipo !== 'TN1')) {
+    const auto = autoPilotes(); S.geo.piles = auto.concat(S.geo.piles.slice(auto.length)); pintarPilotes();
+  }
+  if (g === 'mp.tubo' && val !== 'custom') { const [d,tt] = val.split('x').map(Number); S.mp.de = d; S.mp.t = tt; }
+  if (g === 'mp.acero' && ACEROS[val]) S.mp.fy = ACEROS[val];
+  if (g === 'mp.union' && UNION[val]) [S.mp.Fuc, S.mp.Fut, S.mp.Fuf] = UNION[val];
+  if (g === 'unit') {                                    // convertir valores al cambiar de unidad
+    const fct = val === 't' ? 1/9.81 : 9.81;
+    ['N','M1','V1','M2','V2','gam'].forEach(k => S[k] = +(num(S[k])*fct).toFixed(3));
+    S.estratos.forEach(e => e.rf = +(num(e.rf)*fct).toFixed(2)); pintarEstratos();
+  }
+  recalc();
+}
+document.addEventListener('input', onInput);
+document.addEventListener('change', onInput);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab)); return;
+  }
+  if (b.dataset.del) { S.estratos.splice(+b.dataset.del, 1); pintarEstratos(); recalc(); return; }
+  const a = b.dataset.act;
+  if (a === 'add-estrato') { S.estratos.push({n:'Estrato', L:1, rf:0}); pintarEstratos(); recalc(); }
+  if (a === 'auto-pilotes') { S.geo.piles = autoPilotes(); pintarPilotes(); recalc(); }
+  if (a === 'print') window.print();
+  if (a === 'reset') { S = inicial(); todo(); }
+  if (a === 'guardar') {
+    const el = document.createElement('a');
+    el.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}));
+    el.download = `micropilotes_${(S.inf.elem || 'calculo').replace(/[^a-z0-9]+/gi,'_')}.json`; document.body.appendChild(el); el.click(); setTimeout(() => el.remove(), 300);
+  }
+  if (a === 'abrir') document.getElementById('fichero').click();
+});
+document.getElementById('fichero').addEventListener('change', e => {
+  const fl = e.target.files[0]; if (!fl) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { S = Object.assign(inicial(), JSON.parse(rd.result)); todo(); } catch(err) {} };
+  rd.readAsText(fl); e.target.value = '';
+});
+
+opciones();
+todo();
+</script>
+</body>
+</html>
